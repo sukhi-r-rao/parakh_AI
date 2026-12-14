@@ -1,5 +1,5 @@
 # Builds the frontend and serves it, proxying /api to the backend.
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-fund --no-audit --fetch-timeout=120000 --fetch-retries=5

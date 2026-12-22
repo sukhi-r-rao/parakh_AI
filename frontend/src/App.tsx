@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router";
 import AppShell from "./components/AppShell";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Layout from "./components/Layout";
+import Account from "./pages/Account";
 import Admin from "./pages/Admin";
 import Analyse from "./pages/Analyse";
 import Auth from "./pages/Auth";
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/analyse" element={<Analyse />} />
           <Route path="/jobs/:id" element={<Progress />} />
           <Route path="/results/:id" element={<Results />} />
+          <Route path="/account" element={<Account />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/history" element={<History />} />
         </Route>

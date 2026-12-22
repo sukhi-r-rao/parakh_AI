@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from ml.common.borrowed import Borrowed
@@ -61,3 +62,25 @@ def text(root: Path, spec: Borrowed, content: str) -> float:
             score = torch.softmax(model(input_ids=row).logits, dim=1)[0, index].item()
             total, weight = total + score * max(len(chunk), 1), weight + max(len(chunk), 1)
     return total / weight
+
+
+@lru_cache
+def _speaker_model(folder: str):  # type: ignore[no-untyped-def]
+    from transformers import AutoFeatureExtractor, AutoModelForAudioXVector
+
+    model = AutoModelForAudioXVector.from_pretrained(
+        folder, local_files_only=True, use_safetensors=True
+    ).eval()
+    return AutoFeatureExtractor.from_pretrained(folder, local_files_only=True), model
+
+
+def speaker_embedding(root: Path, spec: Borrowed, samples: "np.ndarray") -> "np.ndarray":
+    """A unit-length voice fingerprint for 16 kHz mono samples."""
+    import torch
+
+    extractor, model = _speaker_model(str(root / spec.folder))
+    inputs = extractor(samples, sampling_rate=16000, return_tensors="pt")
+    with torch.no_grad():
+        vector = model(**inputs).embeddings[0]
+    vector = torch.nn.functional.normalize(vector, dim=-1)
+    return vector.numpy()

@@ -19,7 +19,14 @@ from app.schemas.result import (
     Provenance,
 )
 from app.schemas.warnings import WARNING_MESSAGES, WarningCode
-from app.services import analyses, audio_detector, media_detectors, mock_detectors
+from app.services import (
+    analyses,
+    audio_detector,
+    media_detectors,
+    mock_detectors,
+    provenance,
+    speaker_detector,
+)
 from app.services.storage import Storage
 from app.services.summaries import summarise
 from ml.common import borrowed
@@ -66,9 +73,9 @@ def _with_real_models(
 ) -> mock_detectors.MockOutput:
     """Swap mock findings for real ones wherever the model files are installed."""
 
-    def uploaded() -> bytes:
+    def uploaded(kind: str = FileKind.INPUT) -> bytes:
         files = analyses.files_of(session, analysis_id)
-        source = next(f for f in files if f.kind == FileKind.INPUT)
+        source = next(f for f in files if f.kind == kind)
         return b"".join(storage.stream(source.storage_key))
 
     if modality == Modality.IMAGE and media_detectors.enabled(borrowed.IMAGE):
@@ -80,6 +87,9 @@ def _with_real_models(
         return audio_detector.analyse(uploaded())
     if modality == Modality.VOICE_CHECK and audio_detector.enabled():
         real = audio_detector.analyse(uploaded())
+        if speaker_detector.enabled():
+            match = speaker_detector.compare(uploaded(FileKind.REFERENCE), uploaded())
+            return mock_detectors.MockOutput([match, *real.findings], real.assets)
         speaker = mock.findings[0].model_copy(
             update={
                 "label": Label.INCONCLUSIVE,
@@ -109,6 +119,22 @@ def _with_real_models(
     return mock
 
 
+def _provenance(session: Session, storage: Storage, analysis_id: str, modality: str) -> Provenance:
+    """What the uploaded file's own metadata says. Text has none, and failures say so."""
+    if modality == Modality.TEXT:
+        return provenance.inspect(modality, None, "")
+    try:
+        files = analyses.files_of(session, analysis_id)
+        source = next(f for f in files if f.kind == FileKind.INPUT)
+        data = b"".join(storage.stream(source.storage_key))
+        return provenance.inspect(modality, data, source.mime, source.storage_key)
+    except Exception:  # noqa: BLE001 - metadata is a bonus, never a reason to fail a check
+        logger.exception("Provenance failed for %s", analysis_id)
+        return Provenance(
+            c2pa="not_checked", exif_software=None, ai_tool_tags=[], watermark="not_checked"
+        )
+
+
 def _decide(modality: str, output: mock_detectors.MockOutput) -> Overall:
     findings = output.findings
     if modality == Modality.VOICE_CHECK:
@@ -126,6 +152,7 @@ def _result(
     status: AnalysisStatus,
     overall: Overall,
     output: mock_detectors.MockOutput,
+    found: Provenance | None = None,
 ) -> dict:
     codes = {code for finding in output.findings for code in finding.warnings}
     return AnalysisResult(
@@ -135,8 +162,8 @@ def _result(
         status=status,
         overall=overall,
         findings=output.findings,
-        # Metadata is not read until Stage 5, and the result says so.
-        provenance=Provenance(
+        provenance=found
+        or Provenance(
             c2pa="not_checked", exif_software=None, ai_tool_tags=[], watermark="not_checked"
         ),
         input=InputInfo(**info),
@@ -210,9 +237,10 @@ def run(session: Session, storage: Storage, analysis_id: str) -> None:
                 info["reference_url"] = url
         _attach_assets(session, storage, locked, output, stored)
         overall = _decide(modality, output)
+        found = _provenance(session, storage, analysis_id, modality)
         locked.status = AnalysisStatus.COMPLETE
         locked.overall_label = overall.label
-        locked.result_json = _result(locked, info, AnalysisStatus.COMPLETE, overall, output)
+        locked.result_json = _result(locked, info, AnalysisStatus.COMPLETE, overall, output, found)
         locked.completed_at = job.finished_at = datetime.now(UTC)
         job.stage, job.progress_pct = "complete", 100
         session.commit()

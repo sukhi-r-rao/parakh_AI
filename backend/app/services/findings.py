@@ -41,6 +41,8 @@ def finding(
     prediction = {
         Label.INDICATORS_DETECTED: [positive],
         Label.NO_STRONG_INDICATORS: [negative],
+        Label.SAME_SPEAKER: [positive],
+        Label.DIFFERENT_SPEAKER: [negative],
     }.get(label, [negative, positive])
     return DetectorResult(
         detector=detector,

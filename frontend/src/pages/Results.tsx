@@ -253,12 +253,8 @@ export function Report({ result, token }: { result: AnalysisResult; token: strin
           ))}
           <section className="panel p-6">
             <h2 className="text-base font-semibold tracking-tight">Provenance</h2>
-            <p className="mt-3 text-sm">
-              {result.provenance.c2pa === "not_checked"
-                ? "File metadata has not been checked. This arrives in a later version."
-                : result.provenance.c2pa}
-            </p>
-            <p className="mt-2 text-sm text-ink2">
+            <Provenance value={result.provenance} />
+            <p className="mt-3 text-sm text-ink2">
               Metadata can be faked or stripped, so it is only one clue.
             </p>
           </section>
@@ -293,6 +289,39 @@ export function Report({ result, token }: { result: AnalysisResult; token: strin
   );
 }
 
+const CREDENTIALS: Record<string, string> = {
+  found: "Present in this file",
+  found_invalid: "Present, but it does not check out",
+  none_found: "None in this file",
+  unreadable: "Could not be read",
+  not_applicable: "Text has no file metadata",
+  not_checked: "Not checked",
+};
+
+function Provenance({ value }: { value: AnalysisResult["provenance"] }) {
+  const tags = value.ai_tool_tags ?? [];
+  const rows = [
+    ["Content credentials (C2PA)", CREDENTIALS[value.c2pa] ?? value.c2pa],
+    ...(value.c2pa_issuer ? [["Signed by", value.c2pa_issuer]] : []),
+    ...(value.c2pa === "not_applicable" || value.c2pa === "not_checked"
+      ? []
+      : [
+          ["Software named in the file", value.exif_software ?? "None found"],
+          ["AI tools named in the file", tags.length ? tags.join(", ") : "None found"],
+        ]),
+  ];
+  return (
+    <dl className="mt-3 space-y-2 text-sm">
+      {rows.map(([term, detail]) => (
+        <div key={term}>
+          <dt className="text-ink2">{term}</dt>
+          <dd className="break-words font-medium">{detail}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Finding({ finding }: { finding: DetectorResult }) {
   const [open, setOpen] = useState(false);
   return (
@@ -301,12 +330,14 @@ function Finding({ finding }: { finding: DetectorResult }) {
       <p className="mt-3">
         <StatusPill label={finding.label} />
       </p>
-      <p className="mt-3 text-sm">
-        Score band:{" "}
-        <strong className="font-semibold">
-          {band(finding.calibrated_probability, finding.detector)}
-        </strong>
-      </p>
+      {finding.detector !== "speaker_match" && (
+        <p className="mt-3 text-sm">
+          Score band:{" "}
+          <strong className="font-semibold">
+            {band(finding.calibrated_probability, finding.detector)}
+          </strong>
+        </p>
+      )}
       <button
         type="button"
         aria-expanded={open}

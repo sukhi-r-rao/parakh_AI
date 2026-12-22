@@ -51,6 +51,10 @@ brotlicffi==1.2.1.0 ; platform_python_implementation != 'CPython'
     # via
     #   -c backend/requirements.txt
     #   fonttools
+c2pa-python==0.39.2
+    # via
+    #   -c backend/requirements.txt
+    #   -r backend/requirements.in
 celery==5.7.0
     # via
     #   -c backend/requirements.txt
@@ -58,9 +62,11 @@ celery==5.7.0
 certifi==2026.11.20
     # via
     #   -c backend/requirements.txt
+    #   c2pa-python
     #   httpcore
     #   httpx
     #   minio
+    #   requests
 cffi==2.1.1
     # via
     #   -c backend/requirements.txt
@@ -72,6 +78,7 @@ charset-normalizer==3.5.3
     # via
     #   -c backend/requirements.txt
     #   pdfminer-six
+    #   requests
 click==8.5.1
     # via
     #   -c backend/requirements.txt
@@ -100,6 +107,7 @@ coverage==7.18.0
 cryptography==51.0.1
     # via
     #   -c backend/requirements.txt
+    #   c2pa-python
     #   pdfminer-six
 cssselect2==0.10.1
     # via
@@ -139,6 +147,7 @@ idna==3.22
     #   -c backend/requirements.txt
     #   anyio
     #   httpx
+    #   requests
 iniconfig==2.3.1
     # via pytest
 jinja2==3.1.6
@@ -313,6 +322,10 @@ redis==8.2.0
     #   -c backend/requirements.txt
     #   -r backend/requirements.in
     #   kombu
+requests==2.34.2
+    # via
+    #   -c backend/requirements.txt
+    #   c2pa-python
 ruff==0.17.7
     # via -r backend/requirements-dev.in
 six==1.17.0
@@ -341,6 +354,10 @@ tinyhtml5==2.1.0
     # via
     #   -c backend/requirements.txt
     #   weasyprint
+toml==0.10.2
+    # via
+    #   -c backend/requirements.txt
+    #   c2pa-python
 types-pyyaml==6.0.12.20261206
     # via -r backend/requirements-dev.in
 typing-extensions==4.16.0
@@ -383,6 +400,7 @@ urllib3==2.8.0
     # via
     #   -c backend/requirements.txt
     #   minio
+    #   requests
 uvicorn==0.56.0
     # via
     #   -c backend/requirements.txt

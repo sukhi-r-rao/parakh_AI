@@ -64,6 +64,7 @@
   <h2>Provenance</h2>
   <table>
     <tr><th>Content credentials (C2PA)</th><td>{{ provenance.get(result.provenance.c2pa, result.provenance.c2pa) }}</td></tr>
+    {% if result.provenance.c2pa_issuer %}<tr><th>Signed by</th><td>{{ result.provenance.c2pa_issuer }}</td></tr>{% endif %}
     <tr><th>Editing software</th><td>{{ result.provenance.exif_software or "None found" }}</td></tr>
     <tr><th>AI tool tags</th><td>{{ result.provenance.ai_tool_tags|join(", ") or "None found" }}</td></tr>
     <tr><th>Watermark</th><td>{{ provenance.get(result.provenance.watermark, result.provenance.watermark) }}</td></tr>

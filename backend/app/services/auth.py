@@ -18,8 +18,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.db.models import User
+from app.db.models import Analysis, AuditLog, User
 from app.schemas.errors import AppError, ErrorCode
+from app.services import analyses
+from app.services.storage import Storage
 
 ACCESS_SECONDS = 15 * 60
 REFRESH_SECONDS = 7 * 24 * 60 * 60
@@ -93,3 +95,20 @@ def authenticate(session: Session, email: str, password: str) -> User:
     if user is None or user.deleted_at:
         raise AppError(ErrorCode.UNAUTHORIZED, "The email or password is not correct.")
     return user
+
+
+def delete_account(session: Session, storage: Storage, user: User, password: str) -> None:
+    """Erase an account and everything it owns: results, uploaded files and feedback.
+
+    Reports sent to the administrator stay only if they were not tied to the account.
+    """
+    try:
+        _hasher.verify(user.password_hash, password)
+    except (VerificationError, InvalidHashError) as error:
+        raise AppError(ErrorCode.UNAUTHORIZED, "The password is not correct.") from error
+    user_id = user.id
+    for analysis_id in session.scalars(select(Analysis.id).where(Analysis.user_id == user_id)):
+        analyses.delete(session, storage, analysis_id, actor=user_id)
+    session.delete(user)
+    session.add(AuditLog(actor_id=None, action="account.delete", target_id=user_id))
+    session.commit()

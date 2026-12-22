@@ -11,6 +11,7 @@ _BORROWED = {
     "image": ("Photos and video frames", borrowed.IMAGE),
     "face": ("Faces in video", borrowed.FACE),
     "text": ("Text", borrowed.TEXT),
+    "speaker": ("Voice match", borrowed.SPEAKER),
 }
 
 

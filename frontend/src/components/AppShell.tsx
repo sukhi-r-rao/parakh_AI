@@ -10,6 +10,7 @@ import {
   Search,
   ShieldCheck,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -30,6 +31,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/results\//, "Result"],
   [/^\/history/, "History"],
   [/^\/admin/, "Admin"],
+  [/^\/account/, "Account"],
 ];
 
 interface Row {
@@ -322,6 +324,10 @@ function Account({ theme, onTheme }: { theme: string; onTheme: () => void }) {
           <Link to="/history" role="menuitem" className="nav-item" onClick={() => setOpen(false)}>
             <HistoryIcon size={16} strokeWidth={1.75} aria-hidden="true" />
             History
+          </Link>
+          <Link to="/account" role="menuitem" className="nav-item" onClick={() => setOpen(false)}>
+            <UserRound size={16} strokeWidth={1.75} aria-hidden="true" />
+            Account
           </Link>
           {session.role === "admin" && (
             <Link to="/admin" role="menuitem" className="nav-item" onClick={() => setOpen(false)}>

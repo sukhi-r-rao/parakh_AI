@@ -25,10 +25,15 @@ brotli==1.2.1 ; platform_python_implementation == 'CPython'
     # via fonttools
 brotlicffi==1.2.1.0 ; platform_python_implementation != 'CPython'
     # via fonttools
+c2pa-python==0.39.2
+    # via -r backend/requirements.in
 celery==5.7.0
     # via -r backend/requirements.in
 certifi==2026.11.20
-    # via minio
+    # via
+    #   c2pa-python
+    #   minio
+    #   requests
 cffi==2.1.1
     # via
     #   argon2-cffi-bindings
@@ -36,7 +41,9 @@ cffi==2.1.1
     #   cryptography
     #   weasyprint
 charset-normalizer==3.5.3
-    # via pdfminer-six
+    # via
+    #   pdfminer-six
+    #   requests
 click==8.5.1
     # via
     #   celery
@@ -51,7 +58,9 @@ click-plugins==1.1.1.2
 click-repl==0.4.1
     # via celery
 cryptography==51.0.1
-    # via pdfminer-six
+    # via
+    #   c2pa-python
+    #   pdfminer-six
 cssselect2==0.10.1
     # via weasyprint
 deprecated==1.3.1 ; python_full_version < '3.12'
@@ -67,7 +76,9 @@ h11==0.16.0
 httptools==0.9.0
     # via uvicorn
 idna==3.22
-    # via anyio
+    # via
+    #   anyio
+    #   requests
 jinja2==3.1.6
     # via -r backend/requirements.in
 kombu==5.7.0
@@ -150,6 +161,8 @@ redis==8.2.0
     # via
     #   -r backend/requirements.in
     #   kombu
+requests==2.34.2
+    # via c2pa-python
 six==1.17.0
     # via python-dateutil
 slowapi==0.1.10
@@ -166,6 +179,8 @@ tinycss2==1.5.1
     #   weasyprint
 tinyhtml5==2.1.0
     # via weasyprint
+toml==0.10.2
+    # via c2pa-python
 typing-extensions==4.16.0
     # via
     #   alembic
@@ -197,7 +212,9 @@ tzdata==2026.6 ; sys_platform == 'win32'
 tzlocal==5.4.5
     # via celery
 urllib3==2.8.0
-    # via minio
+    # via
+    #   minio
+    #   requests
 uvicorn==0.56.0
     # via -r backend/requirements.in
 uvloop==0.24.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'

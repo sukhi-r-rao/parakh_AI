@@ -3,13 +3,15 @@
 from fastapi import APIRouter, Cookie, Depends, Request, Response
 from sqlalchemy.orm import Session as Database
 
+from app.api.deps import signed_in
 from app.config import get_settings
 from app.db.models import User
 from app.db.session import get_session
 from app.ratelimit import auth_limit
-from app.schemas.auth import Credentials, NewAccount, Session
+from app.schemas.auth import AccountDeletion, Credentials, NewAccount, Session
 from app.schemas.errors import AppError, ErrorCode
 from app.services import auth
+from app.services.storage import Storage, get_storage
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 COOKIE, PATH = "parakh_refresh", "/api/v1/auth"
@@ -66,4 +68,18 @@ def refresh(
 
 @router.post("/logout", status_code=204)
 def logout(response: Response) -> None:
+    response.delete_cookie(COOKIE, path=PATH)
+
+
+@router.delete("/account", status_code=204)
+@auth_limit
+def delete_account(
+    request: Request,
+    response: Response,
+    body: AccountDeletion,
+    user: User = Depends(signed_in),
+    database: Database = Depends(get_session),
+    storage: Storage = Depends(get_storage),
+) -> None:
+    auth.delete_account(database, storage, user, body.password)
     response.delete_cookie(COOKIE, path=PATH)

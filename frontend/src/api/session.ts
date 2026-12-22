@@ -59,6 +59,30 @@ export async function signOut() {
   set(null);
 }
 
+/** Erase the account and everything saved in it. The password is asked for again. */
+export async function deleteAccount(password: string) {
+  const token = await accessToken();
+  let response: Response;
+  try {
+    response = await fetch("/api/v1/auth/account", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ password }),
+    });
+  } catch {
+    throw new ApiError("Could not reach Parakh AI. Check your connection.", "NETWORK", 0);
+  }
+  if (!response.ok) {
+    const reply = await response.json().catch(() => null);
+    throw new ApiError(
+      reply?.error?.message ?? "Something went wrong.",
+      reply?.error?.code ?? "UNKNOWN",
+      response.status,
+    );
+  }
+  set(null);
+}
+
 /** Whether someone signed in here before, so there may be a session to restore. */
 export function maySignIn(): boolean {
   try {

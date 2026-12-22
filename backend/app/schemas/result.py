@@ -78,7 +78,10 @@ class Overall(BaseModel):
 
 
 class Provenance(BaseModel):
+    """What the file's own metadata says. A clue only: metadata can be faked or stripped."""
+
     c2pa: str
+    c2pa_issuer: str | None = None
     exif_software: str | None
     ai_tool_tags: list[str]
     watermark: str

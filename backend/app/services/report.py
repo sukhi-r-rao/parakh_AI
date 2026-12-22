@@ -46,7 +46,14 @@ CANNOT = [
     "Guarantee detection of every AI tool, especially new ones",
     "Decide whether the content's claims are factually true",
 ]
-PROVENANCE = {"not_checked": "Not checked"}
+PROVENANCE = {
+    "not_checked": "Not checked",
+    "not_applicable": "Not applicable",
+    "none_found": "None in this file",
+    "unreadable": "Could not be read",
+    "found": "Present in this file",
+    "found_invalid": "Present, but it does not check out",
+}
 
 _templates = Environment(
     loader=FileSystemLoader(Path(__file__).parent / "templates"),

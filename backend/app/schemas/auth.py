@@ -25,6 +25,12 @@ class Credentials(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class AccountDeletion(BaseModel):
+    """Deleting an account asks for the password again."""
+
+    password: str = Field(min_length=1, max_length=128)
+
+
 class Session(BaseModel):
     """The access token lives for 15 minutes. The refresh token is an HttpOnly cookie."""
 

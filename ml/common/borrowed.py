@@ -34,4 +34,9 @@ TEXT = Borrowed(
      "tokenizer_config.json", "special_tokens_map.json"),
     "AI",
 )  # fmt: skip
-ALL = (IMAGE, FACE, TEXT)
+SPEAKER = Borrowed(
+    "speaker", "microsoft/wavlm-base-plus-sv",
+    "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e", "mit",
+    ("config.json", "preprocessor_config.json", "pytorch_model.bin"), "",
+)  # fmt: skip
+ALL = (IMAGE, FACE, TEXT, SPEAKER)

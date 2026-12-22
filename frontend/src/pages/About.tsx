@@ -47,9 +47,9 @@ export default function About() {
             A careful process, <em>explained.</em>
           </h1>
           <p className="mt-6 text-xl text-ink2">
-            Parakh is an early version. Image, video and text checks use public models that this
-            project has not tested, and the family voice match is not built yet. This page describes
-            what the finished checks do.
+            Parakh is an early version. Image, video, text and voice-match checks use public models
+            that this project has not tested, so they can easily be wrong. This page describes what
+            the finished checks do.
           </p>
         </header>
 

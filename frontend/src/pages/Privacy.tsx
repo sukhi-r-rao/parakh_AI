@@ -11,7 +11,7 @@ const POINTS: [string, string][] = [
   ],
   [
     "Deleting",
-    "Every result page has a Delete button. It removes the file, its evidence and the result, and it cannot be undone.",
+    "Every result page has a Delete button. It removes the file, its evidence and the result, and it cannot be undone. Signed-in users can also delete their whole account, with everything saved in it, from the Account page.",
   ],
   [
     "Who sees your file",

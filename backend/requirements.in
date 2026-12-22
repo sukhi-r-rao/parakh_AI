@@ -20,3 +20,4 @@ slowapi
 sqlalchemy>=2,<3
 uvicorn[standard]
 weasyprint
+c2pa-python

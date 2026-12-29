@@ -25,8 +25,9 @@ def _wav(seconds: float = 4.0, hz: float = 220.0) -> bytes:
 @pytest.mark.parametrize(
     ("similarity", "label"),
     [
-        (0.97, Label.SAME_SPEAKER),
-        (0.90, Label.SAME_SPEAKER),
+        (0.99, Label.SAME_SPEAKER),
+        (0.985, Label.SAME_SPEAKER),
+        (0.978, Label.INCONCLUSIVE),
         (0.85, Label.INCONCLUSIVE),
         (0.79, Label.DIFFERENT_SPEAKER),
         (-0.2, Label.DIFFERENT_SPEAKER),

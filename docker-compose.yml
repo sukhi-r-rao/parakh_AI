@@ -99,6 +99,22 @@ services:
       <<: *timing
       test: ["CMD-SHELL", "kill -0 $$(cat /tmp/beat.pid)"]
 
+  bot:
+    <<: *backend
+    # Telegram bot. Off unless started with --profile bot.
+    profiles: [bot]
+    command: python -m bot.adapters.telegram
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      API_URL: http://api:8000
+      PYTHONPATH: /srv
+    working_dir: /srv
+    volumes:
+      - ./bot:/srv/bot:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped

@@ -33,3 +33,6 @@ dist/
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# Your own evaluation recordings and photos: never commit them.
+eval_data/

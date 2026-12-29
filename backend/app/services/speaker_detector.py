@@ -16,7 +16,8 @@ from ml.audio.preprocess import SAMPLE_RATE, AudioRejected, decode, prepare
 from ml.common import borrowed
 from ml.common.decision.labels import Label
 
-SAME_AT, DIFFERENT_BELOW = 0.90, 0.80
+# Raised from 0.90: on 6 test clips, two different people scored as high as 0.978.
+SAME_AT, DIFFERENT_BELOW = 0.985, 0.80
 MAX_SECONDS = 30  # the fingerprint needs a few seconds, not minutes
 NAME = borrowed.SPEAKER.repo
 
